@@ -387,13 +387,31 @@ function render(keep) {
   main.innerHTML = `<div class="book"><div class="wire"></div><div class="pap">${html}</div></div>`; main.className = 'v-' + v; nav(); after(v);
   if (keep) { scrollTo(0, y); if ($('.tabs')) $('.tabs').scrollLeft = sx; if (f && document.getElementById(f)) document.getElementById(f).focus({ preventScroll: true }); }
   else {
-    scrollTo(0, 0);
+    scrollTo(0, 0); const at = memo.at && document.getElementById(memo.at); memo.at = null; if (at) scrollTo(0, at.getBoundingClientRect().top + scrollY - 70);
     const go = v === 'plan' && (flash || memo.jump); if (go) { const r = document.getElementById('r-' + go); if (r) { const top = r.getBoundingClientRect().top + scrollY - 140; if (top > innerHeight * .5) scrollTo(0, top); } memo.jump = null; }
     if (from) { const y1 = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => { if (scrollY !== y1 && Math.abs(scrollY - y1) < 60) scrollTo(0, y1); })); }
   }
   flash = null;
 }
 addEventListener('hashchange', () => { if (route()[0] !== 'ai') memo.parsed = null; render(); });
+
+function zoom(b) {
+  const L = [...document.querySelectorAll('#main [data-act=zoom]')]; let d = $('#zm');
+  if (!d) { d = document.createElement('dialog'); d.id = 'zm'; document.body.append(d); d.addEventListener('click', e => { const g = e.target.closest('[data-z]'); if (e.target === d || g && g.dataset.z === 'x') d.close(); else if (g) show(+g.dataset.z, g.nextElementSibling ? 0 : 1); }); d.addEventListener('keydown', e => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) show(d.i + s); }); }
+  function show(i, f = 1) {
+    const q = d.L; d.i = i = (i + q.length) % q.length; const li = q[i].closest('li'); d.setAttribute('aria-label', li.querySelector('b').textContent);
+    d.innerHTML = `<div><img src="img/${q[i].dataset.v}.webp" width="600" height="750" alt="${li.querySelector('img').alt}"><b>${li.querySelector('b').innerHTML}</b><p>${li.querySelector('p').innerHTML}</p><nav><button data-z="${i - 1}">上一個</button><span>${i + 1}／${q.length}</span><button data-z="${i + 1}">下一個</button></nav><button class="zx" data-z="x">關閉</button></div>`;
+    if (d.open) d.querySelectorAll('nav button')[f].focus();
+  }
+  d.L = L; show(L.indexOf(b)); d.showModal();
+}
+let sgAt = 0;
+function stopGame() {
+  const n = $('#sg'), t = $('#sgt');
+  if (sgAt) { const s = (performance.now() - sgAt) / 1000, off = Math.abs(s - 5.2); sgAt = 0; n.textContent = s.toFixed(2); t.textContent = off < .05 ? '剛剛好！' : `差 ${off.toFixed(2)} 秒${off < .5 ? '，過關' : '，再一次'}`; return; }
+  sgAt = performance.now(); t.textContent = '停在 5.20'; const me = sgAt;
+  (function run() { if (sgAt !== me) return; if (!n.isConnected || performance.now() - me > 15000) { sgAt = 0; if (n.isConnected) { n.textContent = '0.00'; t.textContent = '按一下開始'; } return; } n.textContent = ((performance.now() - me) / 1000).toFixed(2); requestAnimationFrame(run); })();
+}
 
 const find = id => S && S.slots.find(x => x.id === id);
 function pick(id, t, by, from) {
@@ -410,7 +428,8 @@ function pick(id, t, by, from) {
 }
 const songsOf_ = id => (DEF[id] && DEF[id].songs) || [];
 document.addEventListener('click', e => {
-  const to = e.target.closest('[data-to]'); if (to) { e.preventDefault(); document.getElementById(to.dataset.to).scrollIntoView({ behavior: 'smooth' }); return; }
+  const to = e.target.closest('[data-to]'); if (to) { e.preventDefault(); document.getElementById(to.dataset.to).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); return; }
+  const at = e.target.closest('[data-at]'); if (at) memo.at = at.dataset.at;
   if (!e.target.closest('#menu')) $('#menu').open = false;
   const o = e.target.closest('[data-open]'); if (o) { openId = o.dataset.open; memo.jump = openId; return; }
   const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -435,6 +454,8 @@ document.addEventListener('click', e => {
   else if (act === 'copys') copy(sheetText(), '複製好了，可以貼到 LINE');
   else if (act === 'print') window.print();
   else if (act === 'who3') { $('#who3').src = `img/${v}.webp`; document.querySelectorAll('[data-act=who3]').forEach(z => z.setAttribute('aria-pressed', z === b)); }
+  else if (act === 'zoom') zoom(b);
+  else if (act === 'stop') stopGame();
   else if (act === 'htile') { b.classList.add('ok'); b.disabled = true; const n = document.querySelectorAll('#htl button:not(.ok)').length; $('#hm').textContent = n ? `還差 ${n} 塊，按按看` : '拼完了！'; }
   else if (act === 'kgo') { const N = flipbook.n, i = v === 'next' ? (flipbook.cur + 1) % N : v === 'all' ? N : +v, now = scrollY / flipbook.H(); // 跳到清單、從清單跳回來：隔一頁以上就直接到，不要把中間每一頁都翻過去
     scrollTo({ top: i * flipbook.H(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches || (Math.max(i, now) > N - .5 && Math.abs(i - now) > 1.2) ? 'instant' : 'smooth' }); }
