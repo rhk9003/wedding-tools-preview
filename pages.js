@@ -9,9 +9,11 @@ const GROUPS = { easy: '更簡單', fun: '更有趣' };
 const YEL = '#ffc400';
 const SOUP = ['貓', '狗', '珍奶', '啤酒', '咖啡', '火鍋', '甜點', '麻將', '打電動', '登山', '露營', '潛水', '打球', '跑步', '出國玩', '騎車', '追劇', '看書', '彈吉他', '唱歌', '加班', '遠距離', '種植物', '睡到飽'];
 const TILE = ['#ffbe14', '#149696', '#f57aa5', '#876ecd', '#f56e1e', '#2369d7'];
-const SIZE = { 'w-t-all': [1000, 269], 'w-songs': [1200, 865], 'w-flow': [1200, 888], 'w-invite': [1067, 1090], 'w-game': [1126, 1109], 'w-card': [1200, 431], 'inv-rsvp': [480, 1039], 'inv-seat': [480, 1039], 'inv-after': [480, 1039], 'night': [1400, 933], 'card-soup': [540, 960] };
+const SIZE = { 'w-t-all': [1000, 269], 'w-t-how': [900, 323], 'w-songs': [1200, 865], 'w-flow': [1200, 888], 'w-invite': [1067, 1090], 'w-game': [1126, 1109], 'w-card': [1200, 431], 'inv-rsvp': [480, 1039], 'inv-seat': [480, 1039], 'inv-after': [480, 1039], 'night': [1400, 933], 'card-soup': [540, 960] };
 const dim = f => SIZE[f] ? ` width="${SIZE[f][0]}" height="${SIZE[f][1]}"` : '';
 const hw = (k, alt) => `<img class="hw" src="img/w-${k}.webp"${dim('w-' + k)} alt="${alt}">`;
+const STEPS = [['挑歌', '看別人放什麼，喜歡就按「放這首」。'], ['排流程', '答三題就排好一份，再改成你們的。'], ['交給主持人', '交接單自動寫好，音控也看得懂。']];
+const how = () => `<ol class="khow">${STEPS.map(([n, d], i) => `<li><i>${i + 1}</i><div><b>${n}</b><span>${d}</span></div></li>`).join('')}</ol>`;
 const tape = (src, alt, cls = '', r = -3) => `<div class="tp ${cls}" style="--r:${r}deg"><img src="img/${src}.webp" alt="${alt}"></div>`;
 const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
   const P = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
@@ -30,7 +32,8 @@ const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
     home() {
       const kp = (p, body, say, btns = '') => [p.bg, p.id, `<div class="klay"><div><h2${/invite|game/.test(p.id) ? ' class="sq"' : ''}>${hw(p.id, p.n)}</h2><p>${tag(p)}　<span class="hl">${GROUPS[p.g]}</span><br>${say}</p><div class="acts">${use(p)}<a class="btn" href="#${p.id}">看介紹</a>${btns}</div></div>${body}</div>`];
       return [
-        [YEL, '', `<div class="k0"><h1>${hw('main', '讓喜事更簡單，也更有趣')}</h1>${S ? '<a class="btn dark resume" href="#plan">接著排：<span id="rs"></span></a>' : '<p>給新人自己用的婚禮工具</p>'}<img src="img/bride-st.webp" alt="穿紫色禮服、拿著麥克風的新娘"></div>`],
+        [YEL, '', `<div class="k0"><h1>${hw('main', '讓喜事更簡單，也更有趣')}</h1>${S ? '<a class="btn dark resume" href="#plan">接著排：<span id="rs"></span></a>' : '<p>挑好歌、排好流程，<br class="mb">當天交給主持人。</p>'}<img src="img/bride-st.webp" alt="穿紫色禮服、拿著麥克風的新娘"></div>`],
+        [YEL, '', `<div class="klay khp"><div><h2 class="hwt">${hw('t-how', '怎麼用')}</h2><p class="kmore">電子喜帖、全場遊戲、喜帖圖，<br>想用再加。</p><div class="acts"><a class="btn dark" href="#${S ? 'plan' : 'song-bride'}">${S ? '接著排' : '從挑歌開始'}</a>${S ? '' : '<a class="btn" href="#start">先排流程</a>'}</div></div>${how()}</div>`],
         kp(P.songs, `<ul class="kls"><li style="--c:#e42d3c">Only For You<small>跟媽媽一起走進來</small></li><li style="--c:#149696">養我一輩子<small>兩個人在走道中間會合</small></li><li style="--c:#f56e1e">嘻哈庄腳情<small>二進，拉酒嘴進場</small></li><li style="--c:#2369d7">我是如此相信<small>舉杯，從 1:28 副歌開始</small></li></ul>`, '門打開的時候，放哪一首？'),
         kp(P.flow, `<ul class="ktb"><li><span>12:30</span><b>開場白</b><em>Best Friend</em></li><li><span>12:37</span><b>${T('{A}')}進場</b><em style="--c:#ffb3cf">陪你度過漫長歲月</em></li><li><span>12:39</span><b>${T('{B}')}進場</b><em style="--c:#a7e3c4">Only For You</em></li><li><span>12:52</span><b>舉杯</b><em>Count on Me</em></li><li><span>13:40</span><b>二進</b><span>還沒決定</span></li><li><span>13:50</span><b>活動</b><span>還沒決定</span></li><li><span>14:40</span><b>送客</b><em style="--c:#cfc0f5">永遠在身邊</em></li></ul>`, '答三題，整場先排好一份。'),
         kp(P.invite, tape('inv-t8', '賓客看到自己在第 8 桌', 'kph', 3), '打綽號，也找得到坐哪一桌。'),
@@ -45,6 +48,7 @@ const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
       const q = (k, n, o) => `<p>${n}</p><div class="ch3">${o.map(([v, t]) => `<button data-act="pre" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
       return `<section class="lst" id="list" aria-label="全部工具"><div class="book"><div class="wire"></div><div class="pap">
         <div class="wrap lh"><h2>${hw('t-all', '全部攤開')}</h2><button class="lk" data-act="kgo" data-v="0">回去用翻的</button></div>
+        <section class="lhow"><div class="wrap">${how()}</div></section>
         ${it(P.songs, '點一段，看別人那時候放什麼。', `<div class="chs">${SLOTS.filter(s => (s.songs || []).length).map(s => `<a href="#song-${s.id}">${T(s.n)}</a>`).join('')}</div>`)}
         ${it(P.flow, '答三題，整場先排好一份。', `<div class="qs">${q('meal', '午宴還是晚宴', [['lunch', '午宴'], ['dinner', '晚宴']])}${q('dress', '當天穿幾套', [[1, '一套'], [2, '兩套'], [3, '三套']])}${q('vow', '台上念誓詞、換戒指', [['yes', '要'], ['no', '不要'], ['maybe', '還沒想']])}</div>`)}
         ${it(P.invite, '同一個連結，從婚禮前用到婚禮後。', `<ol class="ph3">${[['inv-rsvp', '婚禮前', '回你會不會來'], ['inv-seat', '當天', '自己找到座位'], ['inv-after', '婚禮後', '換成一句謝謝']].map(([i, w, b]) => `<li><img src="img/${i}.webp"${dim(i)} alt=""><small>${w}</small><b>${b}</b></li>`).join('')}</ol>`)}

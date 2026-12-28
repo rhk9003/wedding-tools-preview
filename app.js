@@ -80,7 +80,7 @@ function flipbook(list) {
   const pg = intro('home'), N = pg.length, tabs = pg.map((p, i) => [i, PRODUCTS.find(q => q.id === p[1])]).filter(z => z[1]), small = innerWidth < 861;
   const leaf = (h, z, c = '') => `<div class="kpg${c}" style="z-index:${z}"><div class="kf">${h}</div><div class="kb"></div></div>`;
   const intr = !list && !opened && scrollY < 9 && !matchMedia('(prefers-reduced-motion:reduce)').matches; opened = true;
-  main.innerHTML = `<div class="kstage"><div class="kpad"><div class="ktabs">${tabs.map(([i, p]) => `<button data-act="kgo" data-v="${i}" style="--c:${p.c}" aria-label="${p.n}">${small ? p.s : p.n}</button>`).join('')}</div>${pg.map((p, i) => leaf(p[2], N - i + 1)).join('')}${intr ? [['a', 0], ['b', 1], ['c', 2]].map(([k, i]) => leaf(`<div class="kcard" aria-hidden="true"><img src="img/w-${k}.webp" alt=""></div>`, 50 - i, ' in')).join('') : ''}<div class="kwire"></div></div></div><div class="kbar"><button class="knx" data-act="kgo" data-v="next">翻下一頁</button><button class="kall" data-act="kgo" data-v="all">看全部</button></div>${pg.map(() => '<div class="snap"></div>').join('')}${intro('all')}`;
+  main.innerHTML = `<div class="kstage"><div class="kpad"><div class="ktabs">${tabs.map(([i, p]) => `<button data-act="kgo" data-v="${i}" style="--c:${p.c}" aria-label="${p.n}">${small ? p.s : p.n}</button>`).join('')}</div>${pg.map((p, i) => leaf(p[2], N - i + 1)).join('')}${intr ? [['a', 0], ['b', 1], ['c', 2]].map(([k, i]) => leaf(`<div class="kcard" aria-hidden="true"><img src="img/w-${k}.webp" alt=""></div>`, 50 - i, ' in')).join('') : ''}<div class="kwire"></div></div></div><div class="kbar"><button class="knx" data-act="kgo" data-v="next">看怎麼用</button><button class="kall" data-act="kgo" data-v="all">看全部</button></div>${pg.map(() => '<div class="snap"></div>').join('')}${intro('all')}`;
   const turn = (d, k) => { const a = k * 176; d.style.transform = k ? `rotateX(${a}deg)` : ''; d.children[0].style.visibility = a > 90 ? 'hidden' : 'inherit'; d.children[1].style.visibility = a > 90 ? 'inherit' : 'hidden'; };
   const L = [...main.querySelectorAll('.kpg:not(.in)')], B = [...main.querySelectorAll('.ktabs button')], nx = $('.knx'), root = document.documentElement, sn = $('.snap'), stage = $('.kstage'), bar = $('.kbar'); let cur = -1, raf = 0, free = false;
   const H = flipbook.H = () => sn.offsetHeight;
@@ -88,7 +88,7 @@ function flipbook(list) {
   const up = () => { raf = 0; const t = scrollY / H(); setFree(t >= N - .02 || (free && t > N - .65)); bar.hidden = t > N - .6; stage.style.opacity = t >= N ? 0 : '';
     const c = Math.min(N - 1, Math.max(0, Math.round(t)));
     L.forEach((d, i) => { const k = i < N - 1 ? Math.min(1, Math.max(0, t - i)) : 0; turn(d, k); d.style.visibility = k >= .995 || i > c + 1 ? 'hidden' : 'visible'; });
-    if (c !== cur) { cur = c; flipbook.cur = c; flipbook.n = N; document.body.style.setProperty('--bg', pg[c][0]); L.forEach((d, i) => { d.inert = i !== c; }); B.forEach(b => b.setAttribute('aria-current', +b.dataset.v === c)); nx.textContent = c === N - 1 ? '回第一頁' : '翻下一頁'; } };
+    if (c !== cur) { cur = c; flipbook.cur = c; flipbook.n = N; document.body.style.setProperty('--bg', pg[c][0]); L.forEach((d, i) => { d.inert = i !== c; }); B.forEach(b => b.setAttribute('aria-current', +b.dataset.v === c)); nx.textContent = c === N - 1 ? '回第一頁' : c ? '翻下一頁' : '看怎麼用'; } };
   const on = () => { raf = raf || requestAnimationFrame(up); }, go = () => { const t0 = performance.now(), I = [...main.querySelectorAll('.kpg.in')]; (function f(now) { if (!alive) return; let left = 0; I.forEach((d, i) => { const x = Math.min(1, Math.max(0, (now - t0 - 750 - i * 720) / 640)); if (x < 1) { left++; turn(d, x * x * (3 - 2 * x)); } else d.remove(); }); if (left) requestAnimationFrame(f); })(t0); };
   const rest = () => { up(); const t = scrollY / H(); if (free && t < N - .02 && t > N - 1) scrollTo({ top: (t < N - .12 ? N - 1 : N) * H(), behavior: 'smooth' }); };
   addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); addEventListener('scrollend', rest); up();
@@ -99,12 +99,14 @@ function flipbook(list) {
   unflip = () => { memo.ay = free ? Math.max(0, scrollY - N * H()) : 0; scrollTo({ top: scrollY, behavior: 'instant' }); removeEventListener('scroll', on); removeEventListener('resize', on); removeEventListener('scrollend', rest); root.classList.remove('flip', 'free'); alive = false; unflip = null; };
 }
 
+const stepbar = (n, say, nx) => `<nav class="stp np" aria-label="三步做完"><ol>${STEPS.map(([t], i) => { const k = i + 1, h = k === 1 ? '#song-bride' : S ? ['#plan', '#sheet'][i - 1] : k === 2 ? '#start' : '', a = k === n ? ' aria-current="step"' : ''; return `<li class="${k === n ? 'now' : ''}">${h ? `<a href="${h}"${a}><i>${k}</i>${t}</a>` : `<span${a}><i>${k}</i>${t}</span>`}</li>`; }).join('')}</ol>${say ? `<div><p>${say}</p>${nx ? `<a class="btn small" href="${nx[0]}">${nx[1]}</a>` : ''}</div>` : ''}</nav>`;
+
 function vSong(id) {
   const d = DEF[id] || DEF.bride; id = d.id;
   const seq = SLOTS.filter(s => (s.songs || []).length), i = seq.indexOf(d), x = S && S.slots.find(z => z.id === id);
   const own = x ? x.songs.filter(q => !songsOf(id).some(s => s[0] === q.t)) : [];
   const list = songsOf(id);
-  return `
+  return `${stepbar(1, S ? '喜歡就按「放這首」，直接放進流程表。' : '喜歡就按「放這首」。答完三題，就排進你的流程表。', S ? ['#plan', '看流程表'] : ['#start', '先不挑，排流程'])}
   <div class="sp">
     ${d.img ? `<div class="spic">${tape(d.img, '', '', -2)}</div>` : ''}
     <div class="wrap narrow">
@@ -123,8 +125,8 @@ function vSong(id) {
 function vStart() {
   const p = memo.pick;
   const ok = ans.meal && ans.dress && ans.vow;
-  return `<div class="wrap narrow start">
-    ${p ? `<p class="got"><b>${esc(p.song.t)}</b><span>放在${name({ id: p.id })}</span></p>` : ''}
+  return `${stepbar(2)}<div class="wrap narrow start">
+    ${p ? `<p class="got"><b>${esc(p.song.t)}</b><span>先記著了。答完三題，就放進「${name({ id: p.id })}」。</span></p>` : ''}
     <h1>${hw('t-start', '答三題')}</h1><p>先排一份給你</p>
     <div class="q3"><h3>午宴還是晚宴</h3>${seg('meal', [['lunch', '午宴'], ['dinner', '晚宴']])}</div>
     <div class="q3"><h3>當天穿幾套</h3>${seg('dress', [[1, '一套'], [2, '兩套'], [3, '三套']])}</div>
@@ -138,7 +140,8 @@ function vStart() {
 function vPlan() {
   if (!S) { location.replace('#start'); return ''; }
   const t = times(), u = undecided(), n = nosong(), au = autos(), off = S.slots.filter(x => x.on === 'no'), ck = checks();
-  return `<div class="plan">
+  const fr = memo.fresh && S.slots.find(x => x.id === memo.fresh.id);
+  return `${stepbar(2, `${fr ? `〈${esc(memo.fresh.t)}〉放在 ${hhmm(t[fr.id])} 的${esc(name(fr))}了。<br>` : ''}點任何一段，就能換歌、改時間。`, ['#sheet', '改好了，交給主持人'])}<div class="plan">
     <div class="ptop"><div class="wrap">
       <h1>${hw('t-plan', '我們的流程表')}</h1>
       <p class="when">${S.date ? esc(dateText(S.date)) + '，' : ''}${S.meal === 'dinner' ? '晚宴' : '午宴'}</p><p>${hhmm(toMin(S.seat))} 入席，大約 ${hhmm(t._end)} 結束${S.place ? '，' + esc(S.place) : ''}</p>
@@ -155,9 +158,10 @@ function vPlan() {
     <div class="wrap pg">
       <div class="stat">
         <p class="big">${u.length ? `<b>${u.length}</b> 段還沒決定` : '每一段都決定了'}</p>
-        <p class="big">${au.length ? `<b>${au.length}</b> 段先放了歌` : n.length ? `<b>${n.length}</b> 段還沒挑歌` : '歌都挑好了'}</p>
+        <p class="big">${au.length ? `<b>${au.length}</b> 段的歌是先幫你放的` : n.length ? `<b>${n.length}</b> 段還沒挑歌` : '歌都挑好了'}</p>
         <a class="btn" href="#ai">讓 AI 問我</a>
         <a class="btn dark" href="#sheet">拿交接單</a>
+        <p class="fine sth">不想一段一段改，就讓 AI 一題一題問。<br>交接單是給主持人和音控的那張。</p>
         ${ck.length ? `<div class="ck"><h3>幫你看過</h3><ul>${ck.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
       </div>
       <div class="rows">
@@ -179,7 +183,7 @@ function songText(x) {
 function row(x, t) {
   const o = openId === x.id;
   return `<article class="row ${x.on}${o ? ' open' : ''}${flash === x.id ? ' flash' : ''}" id="r-${x.id}">
-    <button class="rh" data-act="open" data-id="${x.id}" aria-expanded="${o}"><span class="tm">${hhmm(t[x.id])}</span><span class="nm">${esc(name(x))}</span><span class="sg">${songText(x)}</span>${x.on === 'maybe' ? '<span class="tag">還沒決定</span>' : ''}</button>
+    <button class="rh" data-act="open" data-id="${x.id}" aria-expanded="${o}"><span class="tm">${hhmm(t[x.id])}</span><span class="nm">${esc(name(x))}</span><span class="sg">${songText(x)}</span>${x.on === 'maybe' ? '<span class="tag">還沒決定</span>' : o ? '' : '<span class="chg" aria-hidden="true">改</span>'}</button>
     ${o ? editor(x) : ''}</article>`;
 }
 function editor(x) {
@@ -310,7 +314,7 @@ function addSlot(n, afterId, c = {}) {
 function vAI() {
   if (!S) { location.replace('#start'); return ''; }
   const r = memo.parsed, d = r ? r.out.map(diff).filter(Boolean) : [];
-  return `<div class="wrap narrow ai">
+  return `${stepbar(2)}<div class="wrap narrow ai">
     <h1>${hw('t-ai', 'AI 問，你回答')}</h1>
     <p class="lead">它會一題一題問還沒決定的、還沒挑歌的。不知道就說不知道，下次再接著問。</p>
     <ol class="steps">
@@ -361,7 +365,8 @@ function vSheet() {
     ${u.length ? `<h2>要不要、怎麼做</h2><ul class="todo">${u.map(x => `<li><div><b>${esc(name(x))}</b><span>${esc(T((DEF[x.id] || {}).ask || '要不要放這一段？'))}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div><div class="seg"><button data-act="on" data-id="${x.id}" data-v="yes" aria-pressed="false">要</button><button data-act="on" data-id="${x.id}" data-v="no" aria-pressed="false">不要</button></div></li>`).join('')}</ul>` : ''}
     ${au.length ? `<h2>歌是先幫你放的</h2><ul class="todo">${au.map(x => `<li><div><b>${esc(name(x))}</b><span>${esc(x.songs[0].t)}${x.songs.length > 1 ? `，共 ${x.songs.length} 首` : ''}</span></div><div class="seg"><button data-act="keep" data-id="${x.id}">留著</button><a href="#song-${x.id}">去換</a></div></li>`).join('')}</ul>` : ''}
     ${n.length ? `<h2>還沒挑歌</h2><ul class="todo">${n.map(x => `<li><div><b>${esc(name(x))}</b><span>${snd(x) === 'loop' ? '一組輪播的歌' : '一首'}</span></div><a class="btn small" href="#${DEF[x.id] && (DEF[x.id].songs || []).length ? 'song-' + x.id : 'plan'}" ${DEF[x.id] && (DEF[x.id].songs || []).length ? '' : `data-open="${x.id}"`}>去挑</a></li>`).join('')}</ul>` : ''}</div>`; }
-  return `<div class="wrap narrow out"><div class="tabs np" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-act="tab" data-v="${k}" aria-selected="${sheetTab === k}">${n}</button>`).join('')}</div>${b}
+  const say = { av: '給主持人和音控。複製成文字，或印出來。', crew: '給招待。誰做什麼，把名字填上去。', prep: '要帶的東西照流程列好了，備好就打勾。', todo: '還差這些，按一下就決定。' }[sheetTab];
+  return `${stepbar(3, say, ['#plan', '回去改流程表'])}<div class="wrap narrow out"><div class="tabs np" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-act="tab" data-v="${k}" aria-selected="${sheetTab === k}">${n}</button>`).join('')}</div>${b}
     <aside class="next np">${tape('inv-seat', '', '', -4)}<div><h2>當天排好了，<br>再來是誰會來</h2><p>電子喜帖會直接用你填過的日期、場地和入席時間。</p><a class="btn" href="${LINKS.invite}" target="_blank" rel="noopener">看電子喜帖</a></div></aside>
     <p class="np back"><a class="lk" href="#plan">回到流程表</a></p></div>`;
 }
@@ -378,6 +383,7 @@ function render(keep) {
   if (v === 'home' || v === 'all') { main.className = 'v-home'; scrollTo(0, keep ? y : 0); flipbook(v === 'all' && !keep); nav(); after(v); if (keep) scrollTo(0, y); flash = null; return; }
   const html = INTRO.includes(v) ? intro(v) : v === 'song' ? vSong(id) : v === 'start' ? vStart() : v === 'plan' ? vPlan() : v === 'ai' ? vAI() : vSheet();
   if (!html) return;
+  if (v !== 'plan') memo.fresh = null;
   main.innerHTML = `<div class="book"><div class="wire"></div><div class="pap">${html}</div></div>`; main.className = 'v-' + v; nav(); after(v);
   if (keep) { scrollTo(0, y); if ($('.tabs')) $('.tabs').scrollLeft = sx; if (f && document.getElementById(f)) document.getElementById(f).focus({ preventScroll: true }); }
   else {
@@ -411,7 +417,7 @@ document.addEventListener('click', e => {
   const { act, id, v, k, t } = b.dataset, x = find(id);
   if (act === 'pick') pick(id, t);
   else if (act === 'ans') { ans[k] = k === 'dress' ? +v : v; render(true); }
-  else if (act === 'make') { if (S) snap(); S = build(ans, memo.pick); flash = memo.pick ? memo.pick.id : null; const p = memo.pick; memo.pick = null; openId = null; save(); location.hash = 'plan'; if (p) toast(`〈${p.song.t}〉放好了，其他的慢慢來`); }
+  else if (act === 'make') { if (S) snap(); S = build(ans, memo.pick); const p = memo.pick; memo.pick = null; memo.fresh = p ? { id: p.id, t: p.song.t } : null; openId = null; save(); location.hash = 'plan'; }
   else if (act === 'open') { const c = openId === id; openId = c ? null : id; render(true); if (!c) { const r = document.getElementById('r-' + id), top = r.getBoundingClientRect().top; if (top < 60 || top > innerHeight * .6) scrollTo({ top: scrollY + top - 70 }); } }
   else if (act === 'keep') { snap(); x.auto = false; save(); render(true); }
   else if (act === 'on') { snap(); x.on = v; if (v === 'yes') fill(x); if (v === 'no' && openId === id) openId = null; save(); render(true); if (v === 'no') toast(`${name(x)}拿掉了`, true); }
