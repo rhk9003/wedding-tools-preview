@@ -7,15 +7,18 @@ const PRODUCTS = [
 ];
 const GROUPS = { easy: '更簡單', fun: '更有趣' };
 const YEL = '#ffc400';
+const SOUP = ['貓', '狗', '珍奶', '啤酒', '咖啡', '火鍋', '甜點', '麻將', '打電動', '登山', '露營', '潛水', '打球', '跑步', '出國玩', '騎車', '追劇', '看書', '彈吉他', '唱歌', '加班', '遠距離', '種植物', '睡到飽'];
 const TILE = ['#ffbe14', '#149696', '#f57aa5', '#876ecd', '#f56e1e', '#2369d7'];
-const hw = (k, alt) => `<img class="hw" src="img/w-${k}.webp" alt="${alt}">`;
+const SIZE = { 'w-t-all': [1000, 269], 'w-songs': [1200, 865], 'w-flow': [1200, 888], 'w-invite': [1067, 1090], 'w-game': [1126, 1109], 'w-card': [1200, 431], 'inv-rsvp': [480, 1039], 'inv-seat': [480, 1039], 'inv-after': [480, 1039], 'night': [1400, 933], 'card-soup': [540, 960] };
+const dim = f => SIZE[f] ? ` width="${SIZE[f][0]}" height="${SIZE[f][1]}"` : '';
+const hw = (k, alt) => `<img class="hw" src="img/w-${k}.webp"${dim('w-' + k)} alt="${alt}">`;
 const tape = (src, alt, cls = '', r = -3) => `<div class="tp ${cls}" style="--r:${r}deg"><img src="img/${src}.webp" alt="${alt}"></div>`;
 const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
   const P = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   const tag = p => `<span class="fee ${p.free ? 'fr' : 'pd'}">${p.free ? '免費' : '付費'}</span>`;
   const ext = u => /^http/.test(u) ? ' target="_blank" rel="noopener"' : '';
   const use = p => p.use ? `<a class="btn dark" href="${p.id === 'flow' && S ? '#plan' : p.use[1]}"${ext(p.use[1])}>${p.id === 'flow' && S ? '看我的流程表' : p.use[0]}</a>` : '';
-  const crumb = p => `<p class="kick"><a href="#home">所有工具</a>${tag(p)}${p.soon ? '<small>還在準備</small>' : ''}</p>`;
+  const crumb = p => `<p class="kick"><a href="#all">所有工具</a>${tag(p)}${p.soon ? '<small>還在準備</small>' : ''}</p>`;
   const head = (p, say) => `${crumb(p)}<h1>${hw(p.id, p.n)}</h1><p class="say" role="heading" aria-level="2">${say}</p>`;
   const next = list => `<section class="nxt"><div class="wrap"><h2>${hw('t-next', '接著可以用')}</h2><ul>${list.map(([id, why]) => `<li><a href="#${id}"><b>${P[id].n}</b>${tag(P[id])}<span>${T(why)}</span></a></li>`).join('')}</ul></div></section>`;
   const notify = p => `<section class="ntf" id="ntf"><div class="wrap"><div><h2>${hw('t-ntf', '先留婚期')}</h2><p>${p.n}還在做。<br>開放的時候先通知你，不用付錢，也不是下訂。</p></div>
@@ -33,8 +36,22 @@ const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
         kp(P.invite, tape('inv-t8', '賓客看到自己在第 8 桌', 'kph', 3), '打綽號，也找得到坐哪一桌。'),
         kp(P.game, `<div class="tp" style="--r:-2deg;width:100%"><img src="img/night.webp" alt="新人在夜裡接吻，賓客圍著他們"><div class="tl" id="htl">${tiles('htile', OPEN)}</div></div>`, `賓客一起玩，拼出你們的照片。<br><span id="hm" aria-live="polite">還差 ${40 - OPEN.length} 塊，按按看</span>`),
         kp(P.card, tape('card-soup', '四神湯款喜帖圖：請你來喝小蓮和阿茯的四神湯', 'kcd', 4), '貓、珍奶、登山、麻將，<br>挑四樣煮成一碗你們的湯。'),
-        [YEL, '', `<div class="klay"><div><h2>${hw('logo', '喜事簿')}</h2><p>想唱自己的歌，找 <a href="${LINKS.gj}" target="_blank" rel="noopener">好約翰</a>。<br>找主持人、婚攝、新秘，<br>去 <a href="${LINKS.vendors}" target="_blank" rel="noopener">婚禮四神湯</a>。</p><div class="acts"><button class="btn dark" data-act="kgo" data-v="0">從第一頁開始</button></div><p class="kend">婚禮四神湯　出品。這是草稿，內容還會調整。填的東西只存在這台裝置。</p></div><img style="width:78%;margin:auto" src="img/duo-st.webp" alt="一起唱歌的新人"></div>`]
+        [YEL, '', `<div class="klay"><div><h2>${hw('logo', '喜事簿')}</h2><p>想唱自己的歌，找 <a href="${LINKS.gj}" target="_blank" rel="noopener">好約翰</a>。<br>找主持人、婚攝、新秘，<br>去 <a href="${LINKS.vendors}" target="_blank" rel="noopener">婚禮四神湯</a>。</p><div class="acts"><button class="btn dark" data-act="kgo" data-v="all">看全部</button></div></div><img style="width:78%;margin:auto" src="img/duo-st.webp" alt="一起唱歌的新人"></div>`]
       ];
+    },
+
+    all() {
+      const it = (p, say, pick) => `<section class="it" id="it-${p.id}"><div class="wrap"><div><h2>${hw(p.id, p.n)}</h2><p class="tg">${tag(p)}<span class="hl">${GROUPS[p.g]}</span>${p.soon ? '<small>還在準備</small>' : ''}</p><p class="sy">${say}</p><div class="acts">${use(p)}<a class="btn" href="#${p.id}">看介紹</a></div></div><div class="pk">${pick}</div></div></section>`;
+      const q = (k, n, o) => `<p>${n}</p><div class="ch3">${o.map(([v, t]) => `<button data-act="pre" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+      return `<section class="lst" id="list" aria-label="全部工具"><div class="book"><div class="wire"></div><div class="pap">
+        <div class="wrap lh"><h2>${hw('t-all', '全部攤開')}</h2><button class="lk" data-act="kgo" data-v="0">回去用翻的</button></div>
+        ${it(P.songs, '點一段，看別人那時候放什麼。', `<div class="chs">${SLOTS.filter(s => (s.songs || []).length).map(s => `<a href="#song-${s.id}">${T(s.n)}</a>`).join('')}</div>`)}
+        ${it(P.flow, '答三題，整場先排好一份。', `<div class="qs">${q('meal', '午宴還是晚宴', [['lunch', '午宴'], ['dinner', '晚宴']])}${q('dress', '當天穿幾套', [[1, '一套'], [2, '兩套'], [3, '三套']])}${q('vow', '台上念誓詞、換戒指', [['yes', '要'], ['no', '不要'], ['maybe', '還沒想']])}</div>`)}
+        ${it(P.invite, '同一個連結，從婚禮前用到婚禮後。', `<ol class="ph3">${[['inv-rsvp', '婚禮前', '回你會不會來'], ['inv-seat', '當天', '自己找到座位'], ['inv-after', '婚禮後', '換成一句謝謝']].map(([i, w, b]) => `<li><img src="img/${i}.webp"${dim(i)} alt=""><small>${w}</small><b>${b}</b></li>`).join('')}</ol>`)}
+        ${it(P.game, '賓客一起玩，拼出你們的照片。', `<div class="gset"><div class="gpic"><img src="img/night.webp"${dim('night')} alt="新人在夜裡接吻，賓客圍著他們"><div class="tl" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i${OPEN.includes(i) ? ' class="ok"' : ` style="--c:${TILE[(i * 7 + (i >> 3) * 5 + (i % 5 > 2 ? 2 : 0)) % 6]}"`}></i>`).join('')}</div></div><ol><li>掃碼，抽一個小遊戲</li><li>過關，拍一張照</li><li>拼完，一人帶走一張</li></ol></div>`)}
+        ${it(P.card, '挑四樣，煮成一碗你們的湯。', `<div class="cd"><img src="img/card-soup.webp"${dim('card-soup')} alt="四神湯款喜帖圖：請你來喝小蓮和阿茯的四神湯"><p>${SOUP.map(x => `<span>${x}</span>`).join('')}</p></div>`)}
+        <section class="wrap lend"><p>想唱自己的歌，找 <a href="${LINKS.gj}" target="_blank" rel="noopener">好約翰</a>。<br>找主持人、婚攝、新秘，<span class="nw">去 <a href="${LINKS.vendors}" target="_blank" rel="noopener">婚禮四神湯</a>。</span></p></section>
+      </div></div></section>`;
     },
 
     songs() {

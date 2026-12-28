@@ -76,22 +76,27 @@ const intro = v => PAGES({ S, T, esc, songRow, songsOf, paper, seg, ans })[v]();
 const INTRO = PRODUCTS.map(p => p.id);
 
 let unflip = null, opened = false;
-function flipbook() {
+function flipbook(list) {
   const pg = intro('home'), N = pg.length, tabs = pg.map((p, i) => [i, PRODUCTS.find(q => q.id === p[1])]).filter(z => z[1]), small = innerWidth < 861;
   const leaf = (h, z, c = '') => `<div class="kpg${c}" style="z-index:${z}"><div class="kf">${h}</div><div class="kb"></div></div>`;
-  const intr = !opened && scrollY < 9 && !matchMedia('(prefers-reduced-motion:reduce)').matches; opened = true;
-  main.innerHTML = `<div class="kstage"><div class="kpad"><div class="ktabs">${tabs.map(([i, p]) => `<button data-act="kgo" data-v="${i}" style="--c:${p.c}" aria-label="${p.n}">${small ? p.s : p.n}</button>`).join('')}</div>${pg.map((p, i) => leaf(p[2], N - i + 1)).join('')}${intr ? [['a', 0], ['b', 1], ['c', 2]].map(([k, i]) => leaf(`<div class="kcard" aria-hidden="true"><img src="img/w-${k}.webp" alt=""></div>`, 50 - i, ' in')).join('') : ''}<div class="kwire"></div></div></div><button class="knx" data-act="kgo" data-v="next">翻下一頁</button>${pg.map(() => '<div class="snap"></div>').join('')}`;
+  const intr = !list && !opened && scrollY < 9 && !matchMedia('(prefers-reduced-motion:reduce)').matches; opened = true;
+  main.innerHTML = `<div class="kstage"><div class="kpad"><div class="ktabs">${tabs.map(([i, p]) => `<button data-act="kgo" data-v="${i}" style="--c:${p.c}" aria-label="${p.n}">${small ? p.s : p.n}</button>`).join('')}</div>${pg.map((p, i) => leaf(p[2], N - i + 1)).join('')}${intr ? [['a', 0], ['b', 1], ['c', 2]].map(([k, i]) => leaf(`<div class="kcard" aria-hidden="true"><img src="img/w-${k}.webp" alt=""></div>`, 50 - i, ' in')).join('') : ''}<div class="kwire"></div></div></div><div class="kbar"><button class="knx" data-act="kgo" data-v="next">翻下一頁</button><button class="kall" data-act="kgo" data-v="all">看全部</button></div>${pg.map(() => '<div class="snap"></div>').join('')}${intro('all')}`;
   const turn = (d, k) => { const a = k * 176; d.style.transform = k ? `rotateX(${a}deg)` : ''; d.children[0].style.visibility = a > 90 ? 'hidden' : 'inherit'; d.children[1].style.visibility = a > 90 ? 'inherit' : 'hidden'; };
-  const L = [...main.querySelectorAll('.kpg:not(.in)')], B = [...main.querySelectorAll('.ktabs button')], nx = $('.knx'); let cur = -1, raf = 0;
-  const up = () => { raf = 0; const t = scrollY / innerHeight, c = Math.min(N - 1, Math.max(0, Math.round(t)));
+  const L = [...main.querySelectorAll('.kpg:not(.in)')], B = [...main.querySelectorAll('.ktabs button')], nx = $('.knx'), root = document.documentElement, sn = $('.snap'), stage = $('.kstage'), bar = $('.kbar'); let cur = -1, raf = 0, free = false;
+  const H = flipbook.H = () => sn.offsetHeight;
+  const setFree = f => { if (f === free) return; free = f; root.classList.toggle('free', f); stage.inert = f; try { history.replaceState(null, '', f ? '#all' : '#home'); } catch (e) {} };
+  const up = () => { raf = 0; const t = scrollY / H(); setFree(t >= N - .02 || (free && t > N - .65)); bar.hidden = t > N - .6; stage.style.opacity = t >= N ? 0 : '';
+    const c = Math.min(N - 1, Math.max(0, Math.round(t)));
     L.forEach((d, i) => { const k = i < N - 1 ? Math.min(1, Math.max(0, t - i)) : 0; turn(d, k); d.style.visibility = k >= .995 || i > c + 1 ? 'hidden' : 'visible'; });
     if (c !== cur) { cur = c; flipbook.cur = c; flipbook.n = N; document.body.style.setProperty('--bg', pg[c][0]); L.forEach((d, i) => { d.inert = i !== c; }); B.forEach(b => b.setAttribute('aria-current', +b.dataset.v === c)); nx.textContent = c === N - 1 ? '回第一頁' : '翻下一頁'; } };
   const on = () => { raf = raf || requestAnimationFrame(up); }, go = () => { const t0 = performance.now(), I = [...main.querySelectorAll('.kpg.in')]; (function f(now) { if (!alive) return; let left = 0; I.forEach((d, i) => { const x = Math.min(1, Math.max(0, (now - t0 - 750 - i * 720) / 640)); if (x < 1) { left++; turn(d, x * x * (3 - 2 * x)); } else d.remove(); }); if (left) requestAnimationFrame(f); })(t0); };
-  addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); up();
+  const rest = () => { up(); const t = scrollY / H(); if (free && t < N - .02 && t > N - 1) scrollTo({ top: (t < N - .12 ? N - 1 : N) * H(), behavior: 'smooth' }); };
+  addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); addEventListener('scrollend', rest); up();
   let alive = true;
   if (intr) { Promise.race([Promise.all(['a', 'b', 'c', 'main'].map(k => { const i = new Image(); i.src = `img/w-${k}.webp`; return i.decode().catch(() => {}); })), new Promise(z => setTimeout(z, 4000))]).then(go); }
-  document.documentElement.classList.add('flip');
-  unflip = () => { scrollTo({ top: scrollY, behavior: 'instant' }); removeEventListener('scroll', on); removeEventListener('resize', on); document.documentElement.classList.remove('flip'); alive = false; unflip = null; };
+  root.classList.add('flip');
+  if (list) { root.classList.add('free'); scrollTo({ top: N * H() + (memo.ay || 0), behavior: 'instant' }); up(); }
+  unflip = () => { memo.ay = free ? Math.max(0, scrollY - N * H()) : 0; scrollTo({ top: scrollY, behavior: 'instant' }); removeEventListener('scroll', on); removeEventListener('resize', on); removeEventListener('scrollend', rest); root.classList.remove('flip', 'free'); alive = false; unflip = null; };
 }
 
 function vSong(id) {
@@ -361,16 +366,16 @@ function vSheet() {
     <p class="np back"><a class="lk" href="#plan">回到流程表</a></p></div>`;
 }
 
-const route = () => { const h = location.hash.slice(1) || 'home'; return h.startsWith('song-') ? ['song', h.slice(5)] : [['home', ...INTRO, 'start', 'plan', 'ai', 'sheet'].includes(h) ? h : 'home']; };
+const route = () => { const h = location.hash.slice(1) || 'home'; return h.startsWith('song-') ? ['song', h.slice(5)] : [['home', 'all', ...INTRO, 'start', 'plan', 'ai', 'sheet'].includes(h) ? h : 'home']; };
 function after(v) {
   $('#menu').open = false; if ($('#rs')) $('#rs').textContent = [undecided().length && `${undecided().length} 段還沒決定`, autos().length && `${autos().length} 段的歌還沒看過`].filter(Boolean).join('，') || '都排好了';
   const tool = { song: 'songs', start: 'flow', plan: 'flow', ai: 'flow', sheet: 'flow' }[v] || v; document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === tool));
-  if (v !== 'home') document.body.style.setProperty('--bg', (PRODUCTS.find(p => p.id === tool) || { bg: YEL }).bg);
+  if (v !== 'home' && v !== 'all') document.body.style.setProperty('--bg', (PRODUCTS.find(p => p.id === tool) || { bg: YEL }).bg);
 }
 function render(keep) {
   const [v, id] = route(), y = scrollY, f = document.activeElement && document.activeElement.id, sx = $('.tabs') ? $('.tabs').scrollLeft : 0;
   const from = !!unflip; if (unflip) unflip();
-  if (v === 'home') { main.className = 'v-home'; scrollTo(0, keep ? y : 0); flipbook(); nav(); after(v); if (keep) scrollTo(0, y); flash = null; return; }
+  if (v === 'home' || v === 'all') { main.className = 'v-home'; scrollTo(0, keep ? y : 0); flipbook(v === 'all' && !keep); nav(); after(v); if (keep) scrollTo(0, y); flash = null; return; }
   const html = INTRO.includes(v) ? intro(v) : v === 'song' ? vSong(id) : v === 'start' ? vStart() : v === 'plan' ? vPlan() : v === 'ai' ? vAI() : vSheet();
   if (!html) return;
   main.innerHTML = `<div class="book"><div class="wire"></div><div class="pap">${html}</div></div>`; main.className = 'v-' + v; nav(); after(v);
@@ -425,7 +430,9 @@ document.addEventListener('click', e => {
   else if (act === 'print') window.print();
   else if (act === 'who3') { $('#who3').src = `img/${v}.webp`; document.querySelectorAll('[data-act=who3]').forEach(z => z.setAttribute('aria-pressed', z === b)); }
   else if (act === 'htile') { b.classList.add('ok'); b.disabled = true; const n = document.querySelectorAll('#htl button:not(.ok)').length; $('#hm').textContent = n ? `還差 ${n} 塊，按按看` : '拼完了！'; }
-  else if (act === 'kgo') { const i = v === 'next' ? (flipbook.cur + 1) % flipbook.n : +v; scrollTo({ top: i * innerHeight, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  else if (act === 'kgo') { const N = flipbook.n, i = v === 'next' ? (flipbook.cur + 1) % N : v === 'all' ? N : +v, now = scrollY / flipbook.H(); // 跳到清單、從清單跳回來：隔一頁以上就直接到，不要把中間每一頁都翻過去
+    scrollTo({ top: i * flipbook.H(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches || (Math.max(i, now) > N - .5 && Math.abs(i - now) > 1.2) ? 'instant' : 'smooth' }); }
+  else if (act === 'pre') { ans[k] = k === 'dress' ? +v : v; location.hash = 'start'; }
   else if (act === 'tile') { b.classList.add('ok'); b.disabled = true; const all = document.querySelectorAll('.tl button'), n = document.querySelectorAll('.tl .ok').length; $('#mc').textContent = n === all.length ? '拼完了' : `拼好 ${n} 塊，還差 ${all.length - n} 塊`; }
 });
 document.addEventListener('submit', e => {
