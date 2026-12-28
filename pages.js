@@ -1,9 +1,9 @@
 const PRODUCTS = [
-  { id: 'songs', n: '每一段的歌', s: '歌', free: 1, g: 'easy', use: ['開始挑歌', '#song-bride'] },
-  { id: 'flow', n: '當天流程表', s: '流程表', free: 1, g: 'easy', use: ['開始排', '#start'] },
+  { id: 'songs', n: '婚禮歌單', s: '歌單', free: 1, g: 'easy', use: ['開始挑歌', '#song-bride'] },
+  { id: 'flow', n: '婚禮流程表', s: '流程表', free: 1, g: 'easy', use: ['開始排', '#start'] },
   { id: 'invite', n: '電子喜帖', s: '喜帖', free: 0, g: 'easy', soon: 1 },
-  { id: 'game', n: '全場遊戲', s: '遊戲', free: 0, g: 'fun', soon: 1 },
-  { id: 'card', n: '喜帖圖', s: '喜帖圖', free: 1, g: 'fun', use: ['去做一張', 'https://rhk9003.github.io/weddingfourgodsoup-preview/invite/'] }
+  { id: 'game', n: '婚禮互動遊戲', s: '遊戲', free: 0, g: 'fun', soon: 1 },
+  { id: 'card', n: '喜帖圖產生器', s: '喜帖圖', free: 1, g: 'fun', use: ['去做一張', 'https://rhk9003.github.io/weddingfourgodsoup-preview/invite/'] }
 ];
 const GROUPS = { easy: '更簡單', fun: '更有趣' };
 const SOUP = ['貓', '狗', '珍奶', '啤酒', '咖啡', '火鍋', '甜點', '麻將', '打電動', '登山', '露營', '潛水', '打球', '跑步', '出國玩', '騎車', '追劇', '看書', '彈吉他', '唱歌', '加班', '遠距離', '種植物', '睡到飽'];
@@ -58,16 +58,16 @@ const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
       const full = (f, pos = '50% 50%') => `<div class="kfull"><img src="img/${f}.webp" alt="" style="object-position:${pos}"></div>`, pic = (f, alt, pos, c = '') => `<div class="kpic${c}"><img src="img/${f}.webp" alt="${alt}" style="object-position:${pos}"></div>`;
       const btn = h => h.replace(/>([^<>]+)<\/a>/g, '><span>$1</span></a>'), acts = h => `<div class="acts">${btn(h)}</div>`, kk = h => `<p class="kk">${XI}${h}</p>`;
       const kp = (p, body, say, top = '') => `<div class="kin">${top}${kk(`${tag(p)}<span class="hl">${GROUPS[p.g]}</span>${p.soon ? '<small>還在準備</small>' : ''}`)}<h2>${hw(p.n)}</h2><p class="kld">${say}</p>${body}${acts(`${use(p)}<a class="btn" href="#${p.id}">看介紹</a>`)}</div>`;
-      const TOC = { songs: '門打開的時候，放哪一首？', flow: '答三題，整場先排好一份。', invite: '收回覆、排座位、找座位、報到。', game: '賓客一起玩，拼出你們的照片。', card: '挑四樣，煮成一碗你們的湯。' };
+      const TOC = { songs: '門打開的時候，放哪一首？', flow: '答三題，整場先排好一份。', invite: '賓客線上回覆，座位也一起排好。', game: '賓客一起玩，拼出你們的照片。', card: '做一張圖傳 LINE，不能回覆。' };
       return [
         ['', `<button class="copen" data-act="kgo" data-v="next" aria-label="翻開"></button><div class="cvt">${XI}<span>喜事簿</span></div><div class="k0"><h1>讓${'<em class="xi">喜</em>'}事更簡單，<br>也更有趣</h1>${S ? '<a class="resume" href="#plan">接著排：<span id="rs"></span></a>' : '<p>挑好歌、排好流程，當天交給主持人。</p>'}</div>`, `<div class="kend" aria-hidden="true">${XI.repeat(35)}</div>`],
-        ['', `<div class="kin">${pic('hands', '新人牽著手', '50% 19%')}${kk('喜事簿')}<h2>${hw('怎麼用')}</h2>${how()}<p class="ksm">電子喜帖、全場遊戲、喜帖圖，想用再加。</p>${acts(`<a class="btn dark" href="#${S ? 'plan' : 'song-bride'}">${S ? '接著排' : '從挑歌開始'}</a>${S ? '' : '<a class="btn" href="#start">先排流程</a>'}`)}</div>`, full('sing', '44% 50%')],
+        ['', `<div class="kin">${pic('hands', '新人牽著手', '50% 19%')}${kk('喜事簿')}<h2>${hw('怎麼用')}</h2>${how()}<p class="ksm">電子喜帖、互動遊戲、喜帖圖，想用再加。</p>${acts(`<a class="btn dark" href="#${S ? 'plan' : 'song-bride'}">${S ? '接著排' : '從挑歌開始'}</a>${S ? '' : '<a class="btn" href="#start">先排流程</a>'}`)}</div>`, full('sing', '44% 50%')],
         ['', `<div class="kin">${kk('五樣，想用哪樣就用哪樣')}<nav class="toc" aria-label="目錄">${PRODUCTS.map((p, i) => `<button data-act="kgo" data-v="${i + 3}"><b>${p.n.replace('喜', '<em class="xi">喜</em>')}</b><span>${TOC[p.id]}</span><i>${tag(p)}</i></button>`).join('')}</nav></div>`, full('door', '52% 50%')],
         ['songs', kp(P.songs, `<ul class="kls"><li>Only For You<small>跟媽媽一起走進來</small></li><li>養我一輩子<small>兩個人在走道中間會合</small></li><li>嘻哈庄腳情<small>二進，拉酒嘴進場</small></li><li>我是如此相信<small>舉杯，從 1:28 副歌開始</small></li></ul>`, '門打開的時候，放哪一首？', pic('door', '宴會廳的門打開，新娘站在門口', '52% 31%', ' mbo')), full('walk', '46% 50%')],
         ['flow', kp(P.flow, `<ul class="ktb"><li><span>12:30</span><b>開場白</b><em>Best Friend</em></li><li><span>12:37</span><b>${T('{A}')}進場</b><em>陪你度過漫長歲月</em></li><li><span>12:39</span><b>${T('{B}')}進場</b><em>Only For You</em></li><li><span>12:52</span><b>舉杯</b><em>Count on Me</em></li><li><span>13:40</span><b>二進</b><span>還沒決定</span></li><li><span>13:50</span><b>活動</b><span>還沒決定</span></li><li><span>14:40</span><b>送客</b><em>永遠在身邊</em></li></ul>`, '答三題，整場先排好一份。'), `<div class="ktint"><img src="img/iv-board.webp" width="600" height="750" alt=""><img src="img/iv-desk.webp" width="600" height="750" alt=""></div>`],
-        ['invite', kp(P.invite, `<div class="shots">${['iv-seat', 'iv-rsvp'].map((f, i) => `<img src="img/${f}.webp" width="600" height="750" alt="${['賓客找到第 8 桌', '賓客回覆會不會來'][i]}">`).join('')}</div><p class="ksm">從寄出前到婚禮後，${INVN} 件事都在裡面。</p>`, `誰會來、坐哪一桌，<br>一個連結就知道。`), full('stage', '60% 50%')],
+        ['invite', kp(P.invite, `<div class="shots">${['iv-seat', 'iv-rsvp'].map((f, i) => `<img src="img/${f}.webp" width="600" height="750" alt="${['賓客找到第 8 桌', '賓客回覆會不會來'][i]}">`).join('')}</div><p class="ksm">從寄出前到婚禮後，${INVN} 件事都在裡面。</p>`, `賓客線上回覆，<br>座位也一起排好。`), full('stage', '60% 50%')],
         ['game', kp(P.game, `<div class="kmos"><img src="img/night.webp"${dim('night')} alt="新人在夜裡接吻，賓客圍著他們"><div class="tl" id="htl">${tiles('htile', OPEN)}</div></div><p class="ksm" id="hm" aria-live="polite">還差 ${40 - OPEN.length} 塊，按按看</p>`, '賓客一起玩，<br>拼出你們的照片。'), `<div class="ktint cd"><img src="img/card-2.webp"${dim('card-2')} alt=""><img src="img/card-3.webp"${dim('card-3')} alt=""></div>`],
-        ['card', kp(P.card, `<div class="kcd"><img src="img/card-soup.webp"${dim('card-soup')} alt="四神湯款喜帖圖：請你來喝小蓮和阿茯的四神湯"><ul class="k4"><li>貓</li><li>珍奶</li><li>登山</li><li>麻將</li></ul></div>`, '挑四樣，<br>煮成一碗你們的湯。'), full('night', '42% 50%')],
+        ['card', kp(P.card, `<div class="kcd"><img src="img/card-soup.webp"${dim('card-soup')} alt="四神湯款喜帖圖：請你來喝小蓮和阿茯的四神湯"><ul class="k4"><li>貓</li><li>珍奶</li><li>登山</li><li>麻將</li></ul></div>`, '做一張圖傳 LINE，不能回覆。<br>挑四樣，煮成一碗你們的湯。'), full('night', '42% 50%')],
         ['', `<div class="kin">${pic('sing', '新人在花拱門下對唱', '44% 40%')}${kk('喜事簿')}<h2>想要更多</h2><p class="kld">想唱自己的歌，找 <a href="${LINKS.gj}" target="_blank" rel="noopener">好約翰</a>。<br>找主持人、婚攝、新秘，<br>去 <a href="${LINKS.vendors}" target="_blank" rel="noopener">婚禮四神湯</a>。</p><div class="acts"><button class="btn dark" data-act="kgo" data-v="all"><span>看全部</span></button></div></div>`, '']
       ];
     },
@@ -80,9 +80,9 @@ const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
         <section class="lhow"><div class="wrap">${how()}</div></section>
         ${it(P.songs, '點一段，看別人那時候放什麼。', `<div class="chs">${SLOTS.filter(s => (s.songs || []).length).map(s => `<a href="#song-${s.id}">${T(s.n)}</a>`).join('')}</div>`)}
         ${it(P.flow, '答三題，整場先排好一份。', `<div class="qs">${q('meal', '午宴還是晚宴', [['lunch', '午宴'], ['dinner', '晚宴']])}${q('dress', '當天穿幾套', [[1, '一套'], [2, '兩套'], [3, '三套']])}${q('vow', '台上念誓詞、換戒指', [['yes', '要'], ['no', '不要'], ['maybe', '還沒想']])}</div>`)}
-        ${it(P.invite, `同一個連結，從寄出前用到婚禮後，<span class="nw">${INVN} 件事都在裡面。</span>`, `<ol class="ph3">${[['inv-rsvp', '婚禮前', '回你會不會來'], ['inv-seat', '當天', '自己找到座位'], ['inv-after', '婚禮後', '換成一句謝謝']].map(([i, w, b]) => `<li><img src="img/${i}.webp"${dim(i)} alt=""><small>${w}</small><b>${b}</b></li>`).join('')}</ol><ul class="ivr">${INVITE.map(([id, n, , , l]) => `<li><a href="#invite" data-at="iv-${id}"><b>${n}</b><span>${l.map(x => `<i>${x[1]}</i>`).join('')}</span></a></li>`).join('')}</ul>`)}
+        ${it(P.invite, `賓客線上回覆，座位也一起排好。<br><span class="nw">${INVN} 件事都在同一個連結裡。</span>`, `<ol class="ph3">${[['inv-rsvp', '婚禮前', '回你會不會來'], ['inv-seat', '當天', '自己找到座位'], ['inv-after', '婚禮後', '換成一句謝謝']].map(([i, w, b]) => `<li><img src="img/${i}.webp"${dim(i)} alt=""><small>${w}</small><b>${b}</b></li>`).join('')}</ol><ul class="ivr">${INVITE.map(([id, n, , , l]) => `<li><a href="#invite" data-at="iv-${id}"><b>${n}</b><span>${l.map(x => `<i>${x[1]}</i>`).join('')}</span></a></li>`).join('')}</ul>`)}
         ${it(P.game, '賓客一起玩，拼出你們的照片。', `<div class="gset"><div class="gpic"><img src="img/night.webp"${dim('night')} alt="新人在夜裡接吻，賓客圍著他們"><div class="tl" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i${OPEN.includes(i) ? ' class="ok"' : ` style="--c:${TILE[(i * 7 + (i >> 3) * 5 + (i % 5 > 2 ? 2 : 0)) % 6]}"`}></i>`).join('')}</div></div><ol><li>掃碼，抽一個小遊戲</li><li>過關，拍一張照</li><li>拼完，一人帶走一張</li></ol></div><p class="g6"><b>六種玩法</b>${[...PLAY.map(x => x[0]), '停準'].map(x => `<span>${x}</span>`).join('')}</p>`)}
-        ${it(P.card, '挑四樣，煮成一碗你們的湯。', `<div class="cd"><img src="img/card-soup.webp"${dim('card-soup')} alt="四神湯款喜帖圖：請你來喝小蓮和阿茯的四神湯"><div><img class="s24" src="img/soup-24.webp"${dim('soup-24')} alt="24 種料：${SOUP.join('、')}"><p>24 種料，挑四樣。</p></div></div>`)}
+        ${it(P.card, '做一張圖傳 LINE，不能回覆。<br>挑四樣，煮成一碗你們的湯。', `<div class="cd"><img src="img/card-soup.webp"${dim('card-soup')} alt="四神湯款喜帖圖：請你來喝小蓮和阿茯的四神湯"><div><img class="s24" src="img/soup-24.webp"${dim('soup-24')} alt="24 種料：${SOUP.join('、')}"><p>24 種料，挑四樣。</p></div></div>`)}
         <section class="wrap lend"><p>想唱自己的歌，找 <a href="${LINKS.gj}" target="_blank" rel="noopener">好約翰</a>。<br>找主持人、婚攝、新秘，<span class="nw">去 <a href="${LINKS.vendors}" target="_blank" rel="noopener">婚禮四神湯</a>。</span></p></section>
       </div></div></section>`;
     },
@@ -155,7 +155,7 @@ const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
       const who = [['inv-t2', '林國棟', '打全名'], ['inv-t8', '小黑', '只打綽號'], ['inv-t12', '鄭羽軒', '打錯一個字']];
       return `
       <section class="ih"><div class="wrap">
-        <div>${head(P.invite, '誰會來、坐哪一桌，<br>一個連結就知道')}<p class="sub">婚禮前，它是喜帖，賓客按一下就能回覆。<br>婚禮當天，打開同一個連結就找到座位。</p>
+        <div>${head(P.invite, '賓客線上回覆，<br>座位也一起排好')}<p class="sub">婚禮前，它是喜帖，賓客按一下就能回覆。<br>婚禮當天，打開同一個連結就找到座位。</p>
           <div class="acts"><a class="btn dark" href="${LINKS.invite}" target="_blank" rel="noopener">看賓客的畫面</a><a class="btn" href="#invite" data-to="ntf">留下婚期</a></div>
           <p class="wl">按一個名字，看他坐哪一桌</p><div class="who3">${who.map(([i, n, h], k) => `<button data-act="who3" data-v="${i}" aria-pressed="${k === 0}"><b>${n}</b><small>${h}</small></button>`).join('')}</div></div>
         <div class="tp one"><img id="who3" src="img/inv-t2.webp" alt="賓客看到自己的桌號和走法"></div>
@@ -170,7 +170,7 @@ const PAGES = ({ S, T, esc, songRow, songsOf, paper, seg, ans }) => {
     card() {
       return `
       <section class="ch"><div class="wrap">
-        <div>${head(P.card, '挑四樣，<br>煮一碗你們的湯')}<p class="sub">貓、珍奶、登山、麻將，挑四樣代表兩個人的料丟進碗裡。寫上名字和日期，存成一張圖，傳 LINE、發限動都可以。</p><div class="acts">${use(P.card)}</div><p class="fine">在婚禮四神湯的網站做，做完會存在你手機裡。</p></div>
+        <div>${head(P.card, '挑四樣，<br>煮一碗你們的湯')}<p class="sub">貓、珍奶、登山、麻將，挑四樣代表兩個人的料丟進碗裡。寫上名字和日期，存成一張圖，傳 LINE、發限動都可以，不能回覆。</p><div class="acts">${use(P.card)}</div><p class="fine">在婚禮四神湯的網站做，做完會存在你手機裡。</p></div>
         ${tape('card-soup', '四神湯款喜帖圖：請你來喝小蓮和阿茯的四神湯', 'one')}
       </div></section>
       <section class="s24s"><div class="wrap"><div><h2>${hw('挑四樣')}</h2><p class="lead">養貓的、愛露營的、遠距離的，都有一樣。</p><p>24 種料。想不到放什麼，按「隨便抽四樣」。</p></div><img src="img/soup-24.webp"${dim('soup-24')} alt="${SOUP.join('、')}"></div></section>

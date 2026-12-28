@@ -133,7 +133,7 @@ main { overflow-x:clip; }
 .sur { display:grid; grid-template-columns:1.2fr 1fr; gap:50px; align-items:center; padding-left:70px !important; padding-right:56px !important; }
 .st2 p { margin-top:10px; }
 .nxt ul { margin-top:16px; }
-.nxt a { display:grid; grid-template-columns:8.4em auto 1fr; gap:0 16px; align-items:center; padding:12px 0; text-decoration:none; border-bottom:1px solid var(--rl); }
+.nxt a { display:grid; grid-template-columns:11em auto 1fr; gap:0 16px; align-items:center; padding:12px 0; text-decoration:none; border-bottom:1px solid var(--rl); }
 .nxt b { font:600 26px/1.4 var(--hand); }
 @media (hover:hover) {
   .nxt a:hover b { width:fit-content; }
@@ -572,7 +572,7 @@ table + .fine { margin-top:12px; }
 .ft b, .ft p, .six p, .ivs .lead { text-wrap:balance; word-break:auto-phrase; }
 .bowls figcaption span { white-space:nowrap; margin:0 .2em; }
 #zm p, .go6 small { text-wrap:balance; word-break:auto-phrase; }
-.kick .mk { width:19px; height:19px; color:var(--zhu); } .kick small, .tg small { color:var(--mute); } .hl { color:var(--zhu); } .say { letter-spacing:.03em; text-wrap:balance; } .s24s img, .cd .s24 { mix-blend-mode:multiply; } .sheet table:has(th:nth-child(4)) { table-layout:fixed; } .sheet table:has(th:nth-child(4)) th:nth-child(1) { width:52px; } .sheet table:has(th:nth-child(4)) th:nth-child(2) { width:92px; } .sheet table:has(th:nth-child(4)) th:nth-child(4) { width:62px; } td em { white-space:nowrap; } .lst .pap { padding-top:30px; } .it h2 .tx { font-size:clamp(34px,3.8vw,46px); }
+.gh h1 .tx { font-size:clamp(40px,4.6vw,56px); } .kick .mk { width:19px; height:19px; color:var(--zhu); } .kick small, .tg small { color:var(--mute); } .hl { color:var(--zhu); } .say { letter-spacing:.03em; text-wrap:balance; } .s24s img, .cd .s24 { mix-blend-mode:multiply; } .sheet table:has(th:nth-child(4)) { table-layout:fixed; } .sheet table:has(th:nth-child(4)) th:nth-child(1) { width:52px; } .sheet table:has(th:nth-child(4)) th:nth-child(2) { width:92px; } .sheet table:has(th:nth-child(4)) th:nth-child(4) { width:62px; } td em { white-space:nowrap; } .lst .pap { padding-top:30px; } .it h2 .tx { font-size:clamp(34px,3.8vw,46px); }
 .lhow .khow { grid-template-columns:repeat(3,1fr); gap:34px; } .lhow .khow li { gap:0 16px; } .lhow .khow i { font-size:42px; } .lhow .khow b { font-size:22px; line-height:1.4; } .lhow .khow span { font-size:15px; line-height:1.65; }
 .listen { font-size:15px; } .song.on .put { background:var(--zhu); border-color:var(--zhu); color:#fff; } .seg [aria-pressed=true] { background:var(--zhu); color:#fff; } .stp .now i { background:var(--zhu); border-color:var(--zhu); color:#fff; } .stp i { font-family:var(--hand); } .stp li + li::before { height:1px; border-radius:0; background:var(--rl); }
 .tabs { gap:0; border-bottom:1px solid var(--zhu); } .tabs button[aria-selected=true] { color:var(--zhu); border-bottom-color:var(--zhu); padding-bottom:5px; }
